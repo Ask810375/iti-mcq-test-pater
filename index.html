@@ -1,0 +1,157 @@
+
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>My MCQ Test Website</title>
+<style>
+body {
+  font-family: Arial, sans-serif;
+  background: #eef2f7;
+  margin: 0;
+  padding: 15px;
+}
+.container {
+  max-width: 650px;
+  margin: auto;
+  background: white;
+  padding: 20px;
+  border-radius: 12px;
+}
+h1 { text-align: center; color: #174ea6; }
+input {
+  width: 100%;
+  padding: 12px;
+  margin: 8px 0;
+  box-sizing: border-box;
+}
+.question {
+  background: #f4f7fb;
+  padding: 12px;
+  margin: 15px 0;
+  border-radius: 8px;
+}
+button {
+  background: #1769d2;
+  color: white;
+  border: 0;
+  padding: 13px;
+  border-radius: 7px;
+  width: 100%;
+  font-size: 17px;
+}
+#timer {
+  text-align: center;
+  font-size: 25px;
+  color: red;
+  font-weight: bold;
+  position: sticky;
+  top: 0;
+  background: white;
+  padding: 12px;
+}
+</style>
+</head>
+<body>
+<div class="container">
+<h1>My MCQ Test Website</h1>
+<p style="text-align:center">ITI Electronics Mechanic Test</p>
+
+<div id="timer">25:00</div>
+
+<div id="start">
+<h3>विद्यार्थी की जानकारी</h3>
+<input id="name" placeholder="अपना नाम लिखें">
+<input id="mobile" type="tel" maxlength="10"
+placeholder="मोबाइल नंबर लिखें">
+<button onclick="startTest()">टेस्ट शुरू करें</button>
+</div>
+
+<div id="test" style="display:none">
+<div id="questions"></div>
+<button onclick="submitTest()">टेस्ट जमा करें</button>
+</div>
+
+<div id="result"></div>
+</div>
+
+<script>
+const qs = [
+["विद्युत धारा की इकाई क्या है?",["वोल्ट","एम्पियर","ओम","वाट"],1],
+["प्रतिरोध की इकाई क्या है?",["वाट","वोल्ट","ओम","एम्पियर"],2],
+["वोल्टेज की इकाई क्या है?",["वोल्ट","ओम","एम्पियर","जूल"],0],
+["ट्रांसफॉर्मर किस सिद्धांत पर कार्य करता है?",["घर्षण","पारस्परिक प्रेरण","प्रकाश","तापन"],1],
+["डायोड का मुख्य कार्य क्या है?",["दोनों दिशा में धारा","एक दिशा में धारा","धारा रोकना","वोल्टेज बढ़ाना"],1],
+["LED का पूरा नाम क्या है?",["Light Emitting Diode","Low Electric Device","Light Energy Display","Load Emitting Device"],0],
+["कैपेसिटर का कार्य क्या है?",["ऊर्जा संग्रह करना","धारा मापना","ताप मापना","प्रतिरोध बढ़ाना"],0],
+["मल्टीमीटर से क्या मापते हैं?",["केवल ताप","वोल्टेज, धारा और प्रतिरोध","केवल वजन","केवल गति"],1],
+["फ्यूज का कार्य क्या है?",["सुरक्षा देना","वोल्टेज बढ़ाना","धारा बनाना","रोशनी देना"],0],
+["AC का पूरा नाम क्या है?",["Automatic Current","Alternating Current","Active Circuit","Ampere Current"],1],
+["DC का पूरा नाम क्या है?",["Direct Current","Double Current","Digital Circuit","Device Current"],0],
+["ट्रांजिस्टर का उपयोग क्या है?",["स्विच और एम्पलीफायर","केवल तार","केवल फ्यूज","बैटरी"],0],
+["सोल्डरिंग में क्या उपयोग होता है?",["सोल्डर तार","लकड़ी","पानी","कागज"],0],
+["PPE का पूरा नाम क्या है?",["Personal Protective Equipment","Power Protection Energy","Personal Power Equipment","Public Protection"],0],
+["रेजिस्टेंस किससे मापा जाता है?",["ओम","वोल्ट","एम्पियर","वाट"],0],
+["बैटरी क्या देती है?",["DC सप्लाई","AC सप्लाई","केवल प्रकाश","केवल ध्वनि"],0],
+["अर्थिंग का उद्देश्य क्या है?",["बिजली से सुरक्षा","गति बढ़ाना","रोशनी बढ़ाना","ताप बढ़ाना"],0],
+["PCB का पूरा नाम क्या है?",["Printed Circuit Board","Power Control Battery","Primary Circuit Box","Printed Cable Board"],0],
+["LDR पर प्रकाश पड़ने से उसका प्रतिरोध सामान्यतः?",["बढ़ता है","घटता है","स्थिर रहता है","शून्य हो जाता है"],1],
+["ओम का नियम क्या है?",["V=IR","P=VI","I=VR","R=VI"],0]
+];
+
+let time = 1500;
+let interval;
+let finished = false;
+
+function startTest() {
+ let n = document.getElementById("name").value.trim();
+ let m = document.getElementById("mobile").value.trim();
+ if(!n || !/^[0-9]{10}$/.test(m)) {
+   alert("कृपया नाम और सही 10 अंकों का मोबाइल नंबर लिखें");
+   return;
+ }
+ document.getElementById("start").style.display="none";
+ document.getElementById("test").style.display="block";
+
+ document.getElementById("questions").innerHTML =
+ qs.map((q,i)=>`
+ <div class="question">
+ <b>${i+1}. ${q[0]}</b><br><br>
+ ${q[1].map((o,j)=>`
+ <label><input type="radio" name="q${i}" value="${j}" style="width:auto">
+ ${String.fromCharCode(65+j)}. ${o}</label><br>`).join("")}
+ </div>`).join("");
+
+ interval = setInterval(()=>{
+ time--;
+ let min = Math.floor(time/60);
+ let sec = time%60;
+ document.getElementById("timer").innerText =
+ String(min).padStart(2,"0")+":"+String(sec).padStart(2,"0");
+ if(time<=0) submitTest();
+ },1000);
+}
+
+function submitTest() {
+ if(finished) return;
+ if(!confirm("क्या आप टेस्ट जमा करना चाहते हैं?")) return;
+ finished=true;
+ clearInterval(interval);
+ let score=0;
+ qs.forEach((q,i)=>{
+ let a=document.querySelector('input[name="q'+i+'"]:checked');
+ if(a && Number(a.value)===q[2]) score++;
+ });
+ document.getElementById("test").style.display="none";
+ document.getElementById("timer").style.display="none";
+ document.getElementById("result").innerHTML=`
+ <h2>टेस्ट रिजल्ट</h2>
+ <p>नाम: ${document.getElementById("name").value}</p>
+ <h2>आपके अंक: ${score}/20</h2>
+ <h3>प्रतिशत: ${score*5}%</h3>
+ <p>टेस्ट पूरा हुआ। शुभकामनाएं!</p>`;
+}
+</script>
+</body>
+</html>
